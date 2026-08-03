@@ -1,0 +1,10 @@
+@baseUrl = http://localhost:3000
+
+# Admin login (matches backend/.env by default)
+@adminUsername = admin
+@adminPassword = 12345678
+
+# Staff login (fill after you create a staff user)
+@staffUsername = staff1
+@staffPassword = 12345678
+

@@ -1,0 +1,45 @@
+@baseUrl = http://localhost:3000
+
+###
+# Create TOP category
+POST {{baseUrl}}/api/categories
+Content-Type: application/json
+
+{
+  "name": "Food",
+  "type": "TOP"
+}
+
+###
+# Create SUB category
+# Replace top-category-id with the id from Create TOP category.
+POST {{baseUrl}}/api/categories
+Content-Type: application/json
+
+{
+  "name": "Rice",
+  "type": "SUB",
+  "parentId": "top-category-id"
+}
+
+###
+# List categories
+GET {{baseUrl}}/api/categories
+
+###
+# Get category by id
+GET {{baseUrl}}/api/categories/category-id
+
+###
+# Update category
+PATCH {{baseUrl}}/api/categories/category-id
+Content-Type: application/json
+
+{
+  "name": "Updated category"
+}
+
+###
+# Delete category
+DELETE {{baseUrl}}/api/categories/category-id
+

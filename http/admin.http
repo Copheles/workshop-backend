@@ -1,0 +1,22 @@
+@baseUrl = http://localhost:3000
+
+###
+# Create staff user (requires admin cookie from /auth/login)
+POST {{baseUrl}}/admin/staff
+Content-Type: application/json
+
+{
+  "username": "staff1",
+  "initialPassword": "12345678"
+}
+
+###
+# Reset staff password by id (requires admin cookie)
+# Replace :id with the returned staff id from the create request.
+PATCH {{baseUrl}}/admin/staff/:id/password
+Content-Type: application/json
+
+{
+  "newPassword": "12345678"
+}
+

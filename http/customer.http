@@ -1,0 +1,44 @@
+@baseUrl = http://localhost:3000
+
+###
+# Create customer / member
+POST {{baseUrl}}/api/customers
+Content-Type: application/json
+
+{
+  "name": "Mg Mg",
+  "phone": "09123456789",
+  "address": "Yangon",
+  "note": "Regular customer",
+  "isActive": true
+}
+
+###
+# List active customers
+GET {{baseUrl}}/api/customers?page=1&limit=20
+
+###
+# Search customers
+GET {{baseUrl}}/api/customers?search=Mg&page=1&limit=20
+
+###
+# List inactive customers
+GET {{baseUrl}}/api/customers?isActive=false&page=1&limit=20
+
+###
+# Customer detail
+GET {{baseUrl}}/api/customers/customer-id
+
+###
+# Update customer
+PATCH {{baseUrl}}/api/customers/customer-id
+Content-Type: application/json
+
+{
+  "phone": "09999999999",
+  "note": "Updated note"
+}
+
+###
+# Soft delete customer
+DELETE {{baseUrl}}/api/customers/customer-id

@@ -1,0 +1,58 @@
+@baseUrl = http://localhost:3000
+
+###
+# Create product
+# Replace top-category-id and sub-category-id with existing category ids.
+POST {{baseUrl}}/api/products
+Content-Type: application/json
+
+{
+  "name": "Premium Rice",
+  "code": "RICE-001",
+  "barcode": "885000000001",
+  "sellingPrice": 2500,
+  "discount": 0,
+  "unit": "bag",
+  "description": "Premium rice item",
+  "type": "STOCK_CONTROL",
+  "availability": "AVAILABLE",
+  "topCategoryId": "top-category-id",
+  "subCategoryId": "sub-category-id",
+  "saleOrder": 1
+}
+
+###
+# List products
+GET {{baseUrl}}/api/products?page=1&limit=20
+
+###
+# Search products
+GET {{baseUrl}}/api/products?search=rice&page=1&limit=20
+
+###
+# Filter products by category and availability
+GET {{baseUrl}}/api/products?topCategoryId=top-category-id&subCategoryId=sub-category-id&availability=AVAILABLE&page=1&limit=20
+
+###
+# Include inactive products
+GET {{baseUrl}}/api/products?isActive=false&page=1&limit=20
+
+###
+# Get product by id
+GET {{baseUrl}}/api/products/product-id
+
+###
+# Update product
+PATCH {{baseUrl}}/api/products/product-id
+Content-Type: application/json
+
+{
+  "sellingPrice": 2600,
+  "availability": "AVAILABLE",
+  "saleOrder": 2
+}
+
+###
+# Soft delete product
+DELETE {{baseUrl}}/api/products/product-id
+

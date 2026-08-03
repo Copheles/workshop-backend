@@ -1,0 +1,72 @@
+@baseUrl = http://localhost:3000
+
+###
+# Stock IN
+# Replace product-id with an existing product id.
+POST {{baseUrl}}/api/stock-movements
+Content-Type: application/json
+
+{
+  "productId": "product-id",
+  "type": "IN",
+  "quantity": 10,
+  "buyPrice": 1800,
+  "note": "Opening stock"
+}
+
+###
+# Stock OUT
+POST {{baseUrl}}/api/stock-movements
+Content-Type: application/json
+
+{
+  "productId": "product-id",
+  "type": "OUT",
+  "quantity": 2,
+  "note": "Manual stock out"
+}
+
+###
+# Stock OUT_RETURN
+POST {{baseUrl}}/api/stock-movements
+Content-Type: application/json
+
+{
+  "productId": "product-id",
+  "type": "OUT_RETURN",
+  "quantity": 1,
+  "note": "Returned item"
+}
+
+###
+# Stock REPACK
+POST {{baseUrl}}/api/stock-movements
+Content-Type: application/json
+
+{
+  "productId": "product-id",
+  "type": "REPACK",
+  "quantity": 1,
+  "note": "Repack record only"
+}
+
+###
+# List stock movements
+GET {{baseUrl}}/api/stock-movements?page=1&limit=20
+
+###
+# Filter stock movements
+GET {{baseUrl}}/api/stock-movements?productId=product-id&type=IN&page=1&limit=20
+
+###
+# Date range stock movements
+GET {{baseUrl}}/api/stock-movements?fromDate=2026-06-01&toDate=2026-06-17&page=1&limit=20
+
+###
+# Search stock movements
+GET {{baseUrl}}/api/stock-movements?search=rice&page=1&limit=20
+
+###
+# Get stock movement by id
+GET {{baseUrl}}/api/stock-movements/stock-movement-id
+

@@ -1,0 +1,41 @@
+@baseUrl = http://localhost:3000
+
+###
+# Create expense
+POST {{baseUrl}}/api/expenses
+Content-Type: application/json
+
+{
+  "name": "Tea and snacks",
+  "amount": 5000,
+  "category": "Staff",
+  "paymentType": "CASH",
+  "expenseDate": "2026-07-02T09:00:00.000Z",
+  "note": "Daily shop expense"
+}
+
+###
+# List expenses
+GET {{baseUrl}}/api/expenses?page=1&limit=20
+
+###
+# Filter expenses
+GET {{baseUrl}}/api/expenses?fromDate=2026-07-01&toDate=2026-07-31&paymentType=CASH&category=Staff&page=1&limit=20
+
+###
+# Get expense detail
+GET {{baseUrl}}/api/expenses/expense-id
+
+###
+# Update expense
+PATCH {{baseUrl}}/api/expenses/expense-id
+Content-Type: application/json
+
+{
+  "amount": 4500,
+  "note": "Adjusted amount"
+}
+
+###
+# Delete expense
+DELETE {{baseUrl}}/api/expenses/expense-id

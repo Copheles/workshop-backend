@@ -1,0 +1,21 @@
+@baseUrl = http://localhost:3000
+
+###
+# Order history
+GET {{baseUrl}}/api/orders?page=1&limit=20
+
+###
+# Order history search
+GET {{baseUrl}}/api/orders?search=POS-20260702&page=1&limit=20
+
+###
+# Order history filters
+GET {{baseUrl}}/api/orders?fromDate=2026-07-01&toDate=2026-07-31&paymentType=CASH&status=COMPLETED&page=1&limit=20
+
+###
+# Order detail / receipt
+GET {{baseUrl}}/api/orders/order-id
+
+###
+# Receipt / invoice print JSON
+GET {{baseUrl}}/api/orders/order-id/receipt

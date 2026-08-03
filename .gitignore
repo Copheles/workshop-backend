@@ -1,0 +1,7 @@
+node_modules/
+dist/
+.env
+uploads/
+prisma/*.db
+*.db
+generated/

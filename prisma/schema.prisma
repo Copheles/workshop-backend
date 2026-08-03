@@ -1,0 +1,435 @@
+generator client {
+  provider     = "prisma-client"
+  output       = "../generated/prisma"
+  moduleFormat = "cjs"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum Role {
+  ADMIN
+  STAFF
+}
+
+enum CategoryType {
+  TOP
+  SUB
+}
+
+enum ProductType {
+  STOCK_CONTROL
+  NO_STOCK_CONTROL
+}
+
+enum Availability {
+  AVAILABLE
+  UNAVAILABLE
+}
+
+enum StockMovementType {
+  IN
+  OUT
+  OUT_RETURN
+  REPACK
+}
+
+enum OrderStatus {
+  COMPLETED
+  PROCESSING
+  CANCELLED
+}
+
+enum PaymentType {
+  CASH
+  KBZPAY
+  WAVEPAY
+  CARD
+  BANKING
+}
+
+enum JobCardStatus {
+  OPEN
+  IN_PROGRESS
+  WAITING_PARTS
+  COMPLETED
+  INVOICED
+  CANCELLED
+}
+
+enum JobCardItemType {
+  PART
+  LABOR
+}
+
+model User {
+  id                  String   @id @default(cuid())
+  username            String   @unique
+  role                Role     @default(STAFF)
+  passwordHash        String
+  allowedDeviceAmount Int      @default(1)
+  stockMovements StockMovement[]
+  orders        Order[]
+  payments      Payment[]
+  refunds       Refund[]
+  expenses      Expense[]
+  jobCards      JobCard[]
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+}
+
+model AuthSession {
+  id           String   @id @default(cuid())
+  principalKey String
+  expiresAt    DateTime
+  userAgent    String?
+  createdAt    DateTime @default(now())
+
+  @@index([principalKey])
+}
+
+model Category {
+  id        String       @id @default(cuid())
+  name      String
+  type      CategoryType
+  parentId  String?
+  parent    Category?    @relation("CategoryHierarchy", fields: [parentId], references: [id])
+  children  Category[]   @relation("CategoryHierarchy")
+  topProducts Product[]   @relation("ProductTopCategory")
+  subProducts Product[]   @relation("ProductSubCategory")
+  createdAt DateTime     @default(now())
+  updatedAt DateTime     @updatedAt
+
+  @@index([parentId])
+}
+
+model Customer {
+  id        String   @id @default(cuid())
+  name      String
+  phone     String?
+  address   String?
+  note      String?
+  isActive  Boolean  @default(true)
+  vehicles  Vehicle[]
+  jobCards  JobCard[]
+  orders    Order[]
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([name])
+  @@index([phone])
+  @@index([isActive])
+}
+
+model Vehicle {
+  id          String    @id @default(cuid())
+  customerId  String
+  customer    Customer  @relation(fields: [customerId], references: [id])
+  plateNumber String    @unique
+  make        String
+  model       String
+  year        Int?
+  color       String?
+  vin         String?
+  odometer    Int?
+  note        String?
+  isActive    Boolean   @default(true)
+  jobCards    JobCard[]
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  @@index([customerId])
+  @@index([make])
+  @@index([model])
+  @@index([isActive])
+}
+
+model Supplier {
+  id        String   @id @default(cuid())
+  name      String
+  phone     String?
+  address   String?
+  note      String?
+  isActive  Boolean  @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  stockMovements StockMovement[]
+
+  @@index([name])
+  @@index([phone])
+  @@index([isActive])
+}
+
+model Product {
+  id             String       @id @default(cuid())
+  name           String
+  code           String       @unique
+  barcode        String?      @unique
+  sellingPrice   Decimal
+  discount       Decimal      @default(0)
+  unit           String?
+  description    String?
+  type           ProductType  @default(STOCK_CONTROL)
+  availability   Availability @default(AVAILABLE)
+  topCategoryId  String
+  topCategory    Category     @relation("ProductTopCategory", fields: [topCategoryId], references: [id])
+  subCategoryId  String
+  subCategory    Category     @relation("ProductSubCategory", fields: [subCategoryId], references: [id])
+  saleOrder      Int          @default(0)
+  stockQty       Int          @default(0)
+  isActive       Boolean      @default(true)
+  stockMovements StockMovement[]
+  orderItems     OrderItem[]
+  refundItems    RefundItem[]
+  wholesaleTiers ProductWholesaleTier[]
+  jobCardItems   JobCardItem[]
+  createdAt      DateTime     @default(now())
+  updatedAt      DateTime     @updatedAt
+
+  @@index([topCategoryId])
+  @@index([subCategoryId])
+  @@index([availability])
+  @@index([isActive])
+  @@index([saleOrder])
+}
+
+model ProductWholesaleTier {
+  id          String   @id @default(cuid())
+  productId   String
+  product     Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
+  minQuantity Int
+  unitPrice   Decimal
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@unique([productId, minQuantity])
+  @@index([productId])
+}
+
+model ServiceCatalog {
+  id               String        @id @default(cuid())
+  name             String
+  code             String        @unique
+  sellingPrice     Decimal
+  description      String?
+  estimatedMinutes Int?
+  isActive         Boolean       @default(true)
+  jobCardItems     JobCardItem[]
+  orderItems       OrderItem[]
+  createdAt        DateTime      @default(now())
+  updatedAt        DateTime      @updatedAt
+
+  @@index([name])
+  @@index([isActive])
+}
+
+model StockMovement {
+  id          String            @id @default(cuid())
+  productId   String
+  product     Product           @relation(fields: [productId], references: [id])
+  type        StockMovementType
+  quantity    Int
+  buyPrice    Decimal?
+  note        String?
+  purchaseDate DateTime         @default(now())
+  supplierId  String?
+  supplier    Supplier?         @relation(fields: [supplierId], references: [id], onDelete: SetNull)
+  createdById String?
+  createdBy   User?             @relation(fields: [createdById], references: [id])
+  createdAt   DateTime          @default(now())
+
+  @@index([productId])
+  @@index([type])
+  @@index([purchaseDate])
+  @@index([createdAt])
+  @@index([createdById])
+  @@index([supplierId])
+}
+
+model JobCard {
+  id            String        @id @default(cuid())
+  jobNumber     String        @unique
+  customerId    String
+  customer      Customer      @relation(fields: [customerId], references: [id])
+  vehicleId     String
+  vehicle       Vehicle       @relation(fields: [vehicleId], references: [id])
+  status        JobCardStatus @default(OPEN)
+  complaint     String
+  diagnosis     String?
+  notes         String?
+  odometerIn    Int?
+  odometerOut   Int?
+  subtotal      Decimal       @default(0)
+  itemDiscount  Decimal       @default(0)
+  orderDiscount Decimal       @default(0)
+  taxAmount     Decimal       @default(0)
+  netTotal      Decimal       @default(0)
+  orderId       String?       @unique
+  order         Order?        @relation(fields: [orderId], references: [id])
+  openedAt      DateTime      @default(now())
+  completedAt   DateTime?
+  createdById   String?
+  createdBy     User?         @relation(fields: [createdById], references: [id])
+  items         JobCardItem[]
+  createdAt     DateTime      @default(now())
+  updatedAt     DateTime      @updatedAt
+
+  @@index([customerId])
+  @@index([vehicleId])
+  @@index([status])
+  @@index([openedAt])
+  @@index([createdById])
+}
+
+model JobCardItem {
+  id               String          @id @default(cuid())
+  jobCardId        String
+  jobCard          JobCard         @relation(fields: [jobCardId], references: [id], onDelete: Cascade)
+  itemType         JobCardItemType
+  productId        String?
+  product          Product?        @relation(fields: [productId], references: [id])
+  serviceCatalogId String?
+  serviceCatalog   ServiceCatalog? @relation(fields: [serviceCatalogId], references: [id])
+  name             String
+  code             String
+  unitPrice        Decimal
+  discount         Decimal         @default(0)
+  quantity         Int
+  lineTotal        Decimal
+  unitCost         Decimal?
+  createdAt        DateTime        @default(now())
+
+  @@index([jobCardId])
+  @@index([productId])
+  @@index([serviceCatalogId])
+  @@index([itemType])
+}
+
+model Order {
+  id            String      @id @default(cuid())
+  invoiceNumber String      @unique
+  customerId    String?
+  customer      Customer?   @relation(fields: [customerId], references: [id])
+  status        OrderStatus @default(COMPLETED)
+  subtotal      Decimal
+  itemDiscount  Decimal     @default(0)
+  orderDiscount Decimal     @default(0)
+  deliveryFee   Decimal     @default(0)
+  taxAmount     Decimal     @default(0)
+  netTotal      Decimal
+  notes         String?
+  createdById   String?
+  createdBy     User?       @relation(fields: [createdById], references: [id])
+  items         OrderItem[]
+  payments      Payment[]
+  refunds       Refund[]
+  jobCard       JobCard?
+  createdAt     DateTime    @default(now())
+  updatedAt     DateTime    @updatedAt
+
+  @@index([customerId])
+  @@index([status])
+  @@index([createdAt])
+  @@index([createdById])
+}
+
+model OrderItem {
+  id               String          @id @default(cuid())
+  orderId          String
+  order            Order           @relation(fields: [orderId], references: [id])
+  lineType         JobCardItemType @default(PART)
+  productId        String?
+  product          Product?        @relation(fields: [productId], references: [id])
+  serviceCatalogId String?
+  serviceCatalog   ServiceCatalog? @relation(fields: [serviceCatalogId], references: [id])
+  productName      String
+  productCode      String
+  unitPrice        Decimal
+  discount         Decimal         @default(0)
+  quantity         Int
+  lineTotal        Decimal
+  unitCost         Decimal?
+  refundItems      RefundItem[]
+  createdAt        DateTime        @default(now())
+
+  @@index([orderId])
+  @@index([productId])
+  @@index([serviceCatalogId])
+  @@index([lineType])
+}
+
+model Payment {
+  id          String      @id @default(cuid())
+  orderId     String
+  order       Order       @relation(fields: [orderId], references: [id])
+  paymentType PaymentType
+  paidAmount  Decimal
+  changeAmount Decimal    @default(0)
+  note        String?
+  createdById String?
+  createdBy   User?       @relation(fields: [createdById], references: [id])
+  createdAt   DateTime    @default(now())
+
+  @@index([orderId])
+  @@index([paymentType])
+  @@index([createdAt])
+  @@index([createdById])
+}
+
+model Refund {
+  id          String      @id @default(cuid())
+  orderId     String
+  order       Order       @relation(fields: [orderId], references: [id])
+  paymentType PaymentType
+  amount      Decimal
+  note        String?
+  createdById String?
+  createdBy   User?       @relation(fields: [createdById], references: [id])
+  items       RefundItem[]
+  createdAt   DateTime    @default(now())
+
+  @@index([orderId])
+  @@index([paymentType])
+  @@index([createdAt])
+  @@index([createdById])
+}
+
+model RefundItem {
+  id               String   @id @default(cuid())
+  refundId         String
+  refund           Refund   @relation(fields: [refundId], references: [id])
+  orderItemId      String
+  orderItem        OrderItem @relation(fields: [orderItemId], references: [id])
+  productId        String?
+  product          Product? @relation(fields: [productId], references: [id])
+  quantity         Int
+  unitRefundAmount Decimal
+  lineRefundAmount Decimal
+  restock          Boolean  @default(false)
+  createdAt        DateTime @default(now())
+
+  @@index([refundId])
+  @@index([orderItemId])
+  @@index([productId])
+}
+
+model Expense {
+  id          String      @id @default(cuid())
+  name        String
+  amount      Decimal
+  category    String?
+  paymentType PaymentType
+  expenseDate DateTime
+  note        String?
+  createdById String?
+  createdBy   User?       @relation(fields: [createdById], references: [id])
+  createdAt   DateTime    @default(now())
+  updatedAt   DateTime    @updatedAt
+
+  @@index([expenseDate])
+  @@index([paymentType])
+  @@index([category])
+  @@index([createdById])
+}

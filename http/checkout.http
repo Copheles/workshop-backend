@@ -1,0 +1,24 @@
+@baseUrl = http://localhost:3000
+
+###
+# Checkout sale
+POST {{baseUrl}}/api/checkout
+Content-Type: application/json
+
+{
+  "customerId": null,
+  "items": [
+    {
+      "productId": "product-id",
+      "quantity": 2,
+      "unitPrice": 1500,
+      "discount": 100
+    }
+  ],
+  "paymentType": "CASH",
+  "paidAmount": 3000,
+  "orderDiscount": 0,
+  "deliveryFee": 0,
+  "taxAmount": 0,
+  "notes": "Quick pay sale"
+}

@@ -1,0 +1,41 @@
+@baseUrl = http://localhost:3000
+
+###
+# Inventory balance report
+GET {{baseUrl}}/api/reports/inventory-balance?page=1&limit=20
+
+###
+# Search inventory balance
+GET {{baseUrl}}/api/reports/inventory-balance?search=rice&page=1&limit=20
+
+###
+# Filter by category and availability
+GET {{baseUrl}}/api/reports/inventory-balance?topCategoryId=top-category-id&subCategoryId=sub-category-id&availability=AVAILABLE&page=1&limit=20
+
+###
+# Low stock report
+GET {{baseUrl}}/api/reports/inventory-balance?stockStatus=LOW_STOCK&page=1&limit=20
+
+###
+# Out of stock report
+GET {{baseUrl}}/api/reports/inventory-balance?stockStatus=OUT_OF_STOCK&page=1&limit=20
+
+###
+# Sort by stock quantity descending
+GET {{baseUrl}}/api/reports/inventory-balance?sortBy=stockQty&sortOrder=desc&page=1&limit=20
+
+###
+# Sales report
+GET {{baseUrl}}/api/reports/sales?page=1&limit=20
+
+###
+# Sales report filters
+GET {{baseUrl}}/api/reports/sales?fromDate=2026-07-01&toDate=2026-07-31&paymentType=CASH&page=1&limit=20
+
+###
+# Cash summary / daily closing
+GET {{baseUrl}}/api/reports/cash-summary?date=2026-07-02
+
+###
+# Cash summary by period and cashier
+GET {{baseUrl}}/api/reports/cash-summary?fromDate=2026-07-01&toDate=2026-07-31&cashierId=staff-user-id
